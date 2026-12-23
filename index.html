@@ -71,7 +71,7 @@
 <div class="sectionhead" id="appSection"><h2>Engineering Applications</h2><small id="sectionDescription">등록된 프로그램 목록</small></div><div id="searchWrap" hidden><input id="searchInput" class="search" type="search" placeholder="프로그램 이름으로 검색" aria-label="프로그램 검색"></div><section class="apps" id="apps"></section><section class="notice" id="noticeSection"><strong>Announcement</strong><span>Plant Operation V2.0 디자인 적용. 통계의 프로젝트 02, 문서 128은 시안 표시용 예시이며 실제 DB 데이터가 아닙니다. 프로그램 연결 URL은 추후 등록할 수 있습니다.</span></section><div class="mini">© 2026 ENG Tools Portal | GitHub Pages Static Edition</div></div>
 <section id="embeddedWorkspace" class="viewer" aria-label="내부 프로그램 실행 화면">
  <div class="viewer-head">
-  <div><div class="viewer-name" id="embeddedTitle">Engineering Program</div><div class="viewer-detail">왼쪽 메뉴를 유지한 상태에서 프로그램을 실행합니다.</div></div>
+  <div><div class="viewer-name" id="embeddedTitle">Engineering Program</div><div class="viewer-detail" id="viewerDetail">왼쪽 메뉴를 유지한 상태에서 프로그램을 실행합니다.</div></div>
   <div class="viewer-actions"><button type="button" class="viewer-action primary" id="viewerBack">← 대시보드</button><button type="button" class="viewer-action" id="viewerExternal">새 창에서 열기 ↗</button></div>
  </div>
  <iframe class="viewer-frame" id="embeddedFrame" title="Engineering Program" loading="eager" referrerpolicy="same-origin"></iframe>
@@ -84,7 +84,7 @@
 const programs=[
  {name:'KDS Anchor Bolt Program',desc:'앵커볼트 및 베이스플레이트 설계 계산',icon:'⚒',category:'calculation',url:'Anchor_Bolt_Program.html'},
  {name:'Monthly Progress Report',desc:'월간 프로젝트 진도율 및 실적 관리',icon:'▥',category:'project',url:'Monthly_Progress_Report.html'},
- {name:'Weekly Meeting System',desc:'주간회의 및 프로젝트 업무 현황 관리',icon:'♧',category:'project',url:''},
+ {name:'Weekly Meeting System',desc:'주간회의 및 프로젝트 업무 현황 관리',icon:'♧',category:'project',url:'Weekly_Meeting_System.html'},
  {name:'Engineering Calculation Tools',desc:'엔지니어링 계산 도구 모음',icon:'▦',category:'calculation',url:''}
 ];
 let page='dashboard';
@@ -99,6 +99,10 @@ function openEmbeddedProgram(p){
   document.getElementById('embeddedWorkspace').classList.add('visible');
   document.querySelector('.main').classList.add('viewer-mode');
   document.getElementById('embeddedTitle').textContent=p.name;
+  const isExternal=new URL(p.url,document.baseURI).origin!==location.origin;
+  document.getElementById('viewerDetail').textContent=isExternal
+    ? '외부 웹 시스템을 연결했습니다. 화면이 보이지 않거나 로그인이 제한되면 우측 ‘새 창에서 열기’를 이용하세요.'
+    : '왼쪽 메뉴를 유지한 상태에서 프로그램을 실행합니다.';
   document.getElementById('breadcrumb').textContent='Home / '+p.name;
   const frame=document.getElementById('embeddedFrame');
   frame.title=p.name;
