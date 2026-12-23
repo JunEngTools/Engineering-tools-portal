@@ -48,6 +48,7 @@
 .bulletin-tools{display:flex;gap:9px;margin:20px 0 12px;flex-wrap:wrap}.bulletin-tools input,.bulletin-tools select{background:#092337;border:1px solid #395b70;color:#eaf8fb;border-radius:9px;padding:11px 12px;font-size:12px}.bulletin-tools input{flex:1;min-width:180px}.bulletin-tools select{width:160px}.bulletin-list{display:grid;gap:11px}.bulletin-item{border:1px solid #28495e;background:#102b3d;border-radius:11px;padding:16px 18px}.bulletin-item.pinned{border-color:#277f8b}.bulletin-item-head{display:flex;align-items:center;gap:12px;justify-content:space-between}.bulletin-tag{display:inline-block;font-size:10px;color:#75dfdf;background:#133e50;padding:4px 9px;border-radius:5px;font-weight:800}.bulletin-date{font-size:11px;color:#8baec1}.bulletin-item h3{font-size:14px;margin:10px 0 8px}.bulletin-item p{margin:0;color:#a9c3d4;font-size:12px;line-height:1.8;white-space:pre-wrap;border-left:2px solid #3a7785;padding-left:12px}.bulletin-item-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:9px}.bulletin-item-actions button{background:transparent;border:1px solid #385366;border-radius:6px;color:#afcad6;padding:5px 9px;font-size:11px}.bulletin-hint{font-size:11px;color:#89acbd;margin:15px 2px 0}.bulletin-empty{padding:28px;text-align:center;color:#a1bbc9;border:1px dashed #406074;border-radius:9px}
 .bulletin-dialog{border:1px solid #3b6776;border-radius:14px;background:#092337;color:#f0fbff;width:min(95vw,540px);padding:0;box-shadow:0 20px 80px #0009}.bulletin-dialog::backdrop{background:#00111ddd}.bulletin-form{padding:23px;display:grid;gap:14px}.bulletin-form h3{margin:0 0 5px;font-size:19px}.bulletin-form label{display:grid;gap:7px;font-size:12px;font-weight:700}.bulletin-form label input:not([type=checkbox]),.bulletin-form select,.bulletin-form textarea{width:100%;border:1px solid #476375;background:#132f43;border-radius:8px;color:#fff;padding:10px;font:inherit}.bulletin-form .bulletin-pin{display:flex;align-items:center}.bulletin-form-actions{display:flex;justify-content:flex-end;gap:10px}.bulletin-form-actions button{border-radius:8px;padding:9px 16px;color:white;border:1px solid #466679;background:#16394d}.bulletin-form-actions .bulletin-primary{background:#0b8f97}
 @media(max-width:650px){.bulletin{padding:15px}.bulletin-head h2{font-size:17px}}
+.portal-hidden{display:none!important}
 </style></head><body>
 <div class="shell"><header class="top top-info" aria-label="포털 상단 정보">
   <div class="portal-heading">
@@ -85,8 +86,8 @@
 <dialog id="noticeEditor" class="bulletin-dialog"><form method="dialog" id="noticeForm" class="bulletin-form"><h3 id="noticeFormTitle">공지 등록</h3><input id="noticeEditId" type="hidden"><label>분류<select id="noticeEditCategory"><option>System Update</option><option>Design Guide</option><option>Project Guide</option><option>Notice</option></select></label><label>제목<input id="noticeEditTitle" maxlength="160" required></label><label>작성일<input id="noticeEditDate" type="date" required></label><label>상세 내용<textarea id="noticeEditBody" rows="5" maxlength="5000" required></textarea></label><label class="bulletin-pin"><input id="noticeEditPin" type="checkbox"> 중요 공지 상단 고정</label><div class="bulletin-form-actions"><button type="button" id="noticeCancel">취소</button><button type="submit" class="bulletin-primary" id="noticeSave">저장</button></div></form></dialog><div class="mini">© 2026 ENG Tools Portal | GitHub Pages Static Edition</div></div>
 <section id="embeddedWorkspace" class="viewer" aria-label="내부 프로그램 실행 화면">
  <div class="viewer-head">
-  <div><div class="viewer-name" id="embeddedTitle">Engineering Program</div><div class="viewer-detail" id="viewerDetail">왼쪽 메뉴를 유지한 상태에서 프로그램을 실행합니다.</div></div>
-  <div class="viewer-actions"><button type="button" class="viewer-action primary" id="viewerBack">← 대시보드</button><button type="button" class="viewer-action" id="viewerExternal">새 창에서 열기 ↗</button></div>
+  <div><div class="viewer-name" id="embeddedTitle">Engineering Program</div></div>
+  <div class="viewer-actions"><button type="button" class="viewer-action primary" id="viewerBack">← 대시보드</button></div>
  </div>
  <iframe class="viewer-frame" id="embeddedFrame" title="Engineering Program" loading="eager" referrerpolicy="same-origin"></iframe>
 </section>
@@ -104,7 +105,7 @@ const programs=[
 let page='dashboard';
 const modal=document.getElementById('modal');
 function showMessage(title,message){document.getElementById('modalTitle').textContent=title;document.getElementById('modalText').textContent=message;modal.classList.add('open');document.getElementById('closeModal').focus();}
-function render(){const query=document.getElementById('searchInput').value.trim().toLowerCase();const visible=programs.filter(p=>(page==='dashboard'||page==='settings'||page==='notice'||page==='documents'||p.category===page)&&p.name.toLowerCase().includes(query));document.getElementById('programCount').textContent=String(programs.length).padStart(2,'0');document.getElementById('apps').innerHTML='';for(const p of visible){const card=document.createElement('button');card.className='app';card.type='button';const icon=document.createElement('div');icon.className='appico';icon.textContent=p.icon;const title=document.createElement('h3');title.textContent=p.name;const desc=document.createElement('span');desc.className='detail';desc.textContent=p.desc;const end=document.createElement('span');end.className='appbottom';end.textContent='→';card.append(icon,title,desc,end);card.addEventListener('click',()=>{if(p.url)openEmbeddedProgram(p);else showMessage('프로그램 연결 준비 중',p.name+'의 연결 주소가 아직 등록되지 않았습니다.');});document.getElementById('apps').appendChild(card);}if(!visible.length)document.getElementById('apps').innerHTML='<div class="no-match">해당 항목에 등록된 프로그램이 없습니다.</div>';}
+function render(){const query=document.getElementById('searchInput').value.trim().toLowerCase();const visible=programs.filter(p=>(p.category===page)&&p.name.toLowerCase().includes(query));document.getElementById('programCount').textContent=String(programs.length).padStart(2,'0');document.getElementById('apps').innerHTML='';for(const p of visible){const card=document.createElement('button');card.className='app';card.type='button';const icon=document.createElement('div');icon.className='appico';icon.textContent=p.icon;const title=document.createElement('h3');title.textContent=p.name;const desc=document.createElement('span');desc.className='detail';desc.textContent=p.desc;const end=document.createElement('span');end.className='appbottom';end.textContent='→';card.append(icon,title,desc,end);card.addEventListener('click',()=>{if(p.url)openEmbeddedProgram(p);else showMessage('프로그램 연결 준비 중',p.name+'의 연결 주소가 아직 등록되지 않았습니다.');});document.getElementById('apps').appendChild(card);}if(!visible.length)document.getElementById('apps').innerHTML='<div class="no-match">해당 항목에 등록된 프로그램이 없습니다.</div>';}
 let currentProgram = null;
 function appAddress(file){return new URL(file,document.baseURI).href;}
 function openEmbeddedProgram(p){
@@ -113,10 +114,6 @@ function openEmbeddedProgram(p){
   document.getElementById('embeddedWorkspace').classList.add('visible');
   document.querySelector('.main').classList.add('viewer-mode');
   document.getElementById('embeddedTitle').textContent=p.name;
-  const isExternal=new URL(p.url,document.baseURI).origin!==location.origin;
-  document.getElementById('viewerDetail').textContent=isExternal
-    ? '외부 웹 시스템을 연결했습니다. 화면이 보이지 않거나 로그인이 제한되면 우측 ‘새 창에서 열기’를 이용하세요.'
-    : '왼쪽 메뉴를 유지한 상태에서 프로그램을 실행합니다.';
   document.getElementById('breadcrumb').textContent='Home / '+p.name;
   const frame=document.getElementById('embeddedFrame');
   frame.title=p.name;
@@ -133,20 +130,44 @@ function closeEmbeddedProgram(){
   document.getElementById('dashboardContent').hidden=false;
 }
 document.getElementById('viewerBack').addEventListener('click',()=>navigate('dashboard'));
-document.getElementById('viewerExternal').addEventListener('click',()=>{
-  if(currentProgram)window.open(appAddress(currentProgram.url),'_blank','noopener,noreferrer');
-});
 const pageLabels={dashboard:'Dashboard',calculation:'Calculation Tools',project:'Project Management',documents:'Document Center',notice:'Notice & News',settings:'System Settings'};
-function navigate(next){closeEmbeddedProgram();page=next;document.querySelectorAll('[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===next);});document.getElementById('breadcrumb').textContent='Home / '+pageLabels[next];document.getElementById('sectionDescription').textContent=next==='dashboard'?'등록된 프로그램 목록':pageLabels[next]+' 목록';document.getElementById('searchInput').value='';document.getElementById('searchWrap').hidden=true;render();if(next==='notice'){document.getElementById('noticeSection').scrollIntoView({behavior:'smooth'});}else if(next==='settings')showMessage('System Settings','현재 정적 HTML 버전에는 로그인 및 관리자 설정 기능이 포함되어 있지 않습니다.');else if(next!=='dashboard')document.getElementById('appSection').scrollIntoView({behavior:'smooth'});else window.scrollTo({top:0,behavior:'smooth'});}
+function updateSectionVisibility(){
+  const listPage=page==='project'||page==='calculation';
+  document.getElementById('appSection').classList.toggle('portal-hidden',!listPage);
+  document.getElementById('apps').classList.toggle('portal-hidden',!listPage);
+  document.getElementById('searchWrap').classList.toggle('portal-hidden',!listPage);
+  document.getElementById('dashboard').classList.toggle('portal-hidden',page!=='dashboard');
+  document.querySelector('.stats').classList.toggle('portal-hidden',page!=='dashboard');
+  document.getElementById('noticeSection').classList.toggle('portal-hidden',page!=='notice');
+}
+function navigate(next){
+  closeEmbeddedProgram();
+  page=next;
+  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===next));
+  document.getElementById('breadcrumb').textContent='Home / '+pageLabels[next];
+  document.getElementById('sectionDescription').textContent=pageLabels[next]+' 프로그램 목록';
+  document.getElementById('searchInput').value='';
+  document.getElementById('searchWrap').hidden=true;
+  updateSectionVisibility();
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 document.getElementById('brand').addEventListener('click',e=>{e.preventDefault();navigate('dashboard');});
 document.getElementById('noticeBtn').addEventListener('click',()=>navigate('notice'));
-document.getElementById('searchBtn').addEventListener('click',()=>{if(currentProgram)navigate('dashboard');document.getElementById('searchWrap').hidden=false;document.getElementById('appSection').scrollIntoView({behavior:'smooth'});document.getElementById('searchInput').focus()});
+document.getElementById('searchBtn').addEventListener('click',()=>{if(currentProgram||!(page==='project'||page==='calculation'))navigate('calculation');document.getElementById('searchWrap').hidden=false;document.getElementById('searchInput').focus();});
 document.getElementById('searchInput').addEventListener('input',render);
 document.getElementById('closeModal').addEventListener('click',()=>modal.classList.remove('open'));
 modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open')});
+updateSectionVisibility();
 render();
+// Right-click is blocked within the portal. Same-origin embedded programs are included.
+// This is a UI restriction, not protection against source inspection or copying.
+document.addEventListener('contextmenu',event=>event.preventDefault());
+document.getElementById('embeddedFrame').addEventListener('load',function(){
+  try{this.contentDocument?.addEventListener('contextmenu',event=>event.preventDefault());}catch(_){/* Cross-origin frame cannot be controlled from the portal. */}
+});
 
 // Display the visitor's current Seoul time in the portal header.
 const portalClockFormatter=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
