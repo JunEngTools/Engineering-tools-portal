@@ -179,7 +179,7 @@ refreshPortalClock();setInterval(refreshPortalClock,1000);
 const NOTICE_STORE='eng_portal_notice_board_v1';
 const starterNotices=[
  {id:'monthly-progress-template-36-20261224',category:'System Update',title:'Monthly Progress Report 신규 Schedule 양식 반영',date:'2026-12-24',body:'Schedule 36열 양식에 추가된 No.와 설계 기간(Weeks)을 인식하고, 변경된 공정별 계획·실적·진도율 열을 항목명 기준으로 연결합니다. 구매·설계·제작·검사·납품 실적률과 단계별 가중치를 이용해 공정률을 산정하며, 신규 Sample Excel을 제공하여 프로젝트별 일정 자료를 적용할 수 있습니다.',pin:false},
- {id:'monthly-progress-sample-20261224',category:'System Update',title:'Monthly Progress Report 프로젝트별 Sample Excel 제공',date:'2026-12-24',body:'Schedule(34개 열) 및 ProjectInfo 시트 구조를 갖춘 Sample Excel을 제공하며, 신규 프로젝트별 일정·공정 정보를 수정한 후 파일을 업로드해 계획 및 실적 공정률과 진도보고서를 생성할 수 있습니다. 시트명과 열 구조를 유지하고 보고 기준일 및 공정 가중치를 확인해야 합니다.',pin:false},
+ {id:'monthly-progress-sample-20261224',category:'System Update',title:'Monthly Progress Report 프로젝트별 Sample Excel 제공',date:'2026-12-24',body:'Schedule 36열(No., 설계 기간 포함) 및 ProjectInfo 시트 형식에 맞춰 입력 데이터를 읽습니다. 기자재별 가중치, 공정 단계별 진행률, 기준일별 계획 일정을 반영해 공정률을 자동 산정하며, 상세 진도율과 전체 데이터의 열 개수 및 행 수를 검증합니다. 승인용 보고서 사용 전 기준일과 전월 실적의 정확성을 확인하십시오.',pin:false},
  {id:'npsha-release-20261224',category:'System Update',title:'Pump NPSHa Calculation 설계 검토 기능',date:'2026-12-24',body:'암모니아수 9%, 25%, 황연제거제, Water의 밀도 및 증기압을 설계 온도별로 적용하고, 탱크 압력·최소 액위·흡입 배관의 마찰 및 국부손실을 고려하여 NPSHa를 산정합니다. 제조사 NPSHr 및 요구 여유와 비교하여 적합성을 판단하며, 문헌 추정 물성 또는 근거가 미확정된 조건은 추가 검토가 필요합니다.',pin:false},
  {id:'portal-release',category:'System Update',title:'방유제 용량 계산서 추가',date:'2026-12-23',body:'Dike Capacity Calculation을 Calculation Tools 메뉴에 등록했습니다. 입력값과 설계 적합성 점검을 보강한 버전입니다.',pin:false},
  {id:'weekly-link',category:'Project Guide',title:'독립형 주간회의 시스템 연동',date:'2026-12-23',body:'Project Management에서 Weekly Meeting System을 실행할 수 있습니다. 현재 버전은 브라우저별 로컬 데이터로 운영됩니다.',pin:false},
@@ -188,7 +188,7 @@ const starterNotices=[
 let notices;
 // Preserve browser-authored notices while adding newly published portal updates.
 try{const saved=JSON.parse(localStorage.getItem(NOTICE_STORE));notices=Array.isArray(saved)?saved.slice():starterNotices.slice();}catch{notices=starterNotices.slice();}
-for(const published of starterNotices){const idx=notices.findIndex(n=>n.id===published.id);if(idx<0)notices.push({...published});else if(published.id==='npsha-release-20261224'||published.id==='portal-release')notices[idx]={...published};}
+for(const published of starterNotices){const idx=notices.findIndex(n=>n.id===published.id);if(idx<0)notices.push({...published});else if(['npsha-release-20261224','portal-release','monthly-progress-sample-20261224'].includes(published.id))notices[idx]={...published};}
 const nList=document.getElementById('noticeList'),nDialog=document.getElementById('noticeEditor');
 function persistNotices(){try{localStorage.setItem(NOTICE_STORE,JSON.stringify(notices));}catch(e){showMessage('저장 실패','브라우저 저장소를 사용할 수 없습니다.');}}
 function noticeElement(tag,text,className){const el=document.createElement(tag);if(className)el.className=className;el.textContent=text;return el;}
