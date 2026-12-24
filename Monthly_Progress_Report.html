@@ -278,6 +278,9 @@ body{background:#f6f8fc;color:#243650;font-size:13px;line-height:1.56;max-width:
 /* PDF generator uses an isolated A4 page layout. */
 .pdf-page{width:794px!important;max-width:794px!important;min-height:0!important;box-sizing:border-box!important;background:#fff!important;color:#26364b!important;padding:12px!important;margin:0!important;box-shadow:none!important}
 .pdf-page .section{margin:0 0 12px!important;padding:10px!important;break-inside:avoid!important}
+.pdf-page .report-header{margin:0 0 12px!important;min-height:90px!important;width:100%!important;padding-right:12px!important;grid-template-columns:115px minmax(0,1fr) 150px!important}
+.pdf-page svg{max-width:100%!important;width:100%!important;height:auto!important}
+.pdf-page .scroll{overflow:visible!important;width:100%!important}
 .pdf-page .page-break,.pdf-page .full-print-toolbar,.pdf-page .report-footer{display:none!important}
 .pdf-page.pdf-page-detail .data-table{table-layout:fixed!important;width:100%!important;font-size:10px!important}
 .pdf-page.pdf-page-detail .data-table tr{height:23px!important}
@@ -308,7 +311,70 @@ $('tbody').addEventListener('click',e=>{const b=e.target.closest('[data-delete]'
 $('recalc').onclick=refresh;$('asof').addEventListener('change',()=>{detectReference();refresh()});$('project').addEventListener('change',()=>{detectReference();refresh()});$('start').addEventListener('change',refresh);$('delivery').addEventListener('change',refresh);
 $('add').onclick=()=>{let r=Array(34).fill('');r[0]='신규 기자재';r._no=rows.length+1;r._designWeeks=8;r[2]=8;r[3]=0;for(let ph of phases)r[ph.pr]=0;r._prevOverridden=true;rows.push(r);referenceMode=false;renderRows()};
 $('reset').onclick=()=>{if(rows.length&&!confirm('전체 입력 데이터를 초기화할까요?'))return;rows=[];referenceMode=false;sourceName='';$('file').value='';$('fileName').textContent='파일을 선택해 주세요.';renderRows()};
-$('download').onclick=()=>{try{saveBlob(validateReportHTML(reportHTML()),`${safeFilename($('project').value)}_Monthly_Progress_${$('asof').value}.html`)}catch(e){alert(e.message)}};
+
+function loadPdfScript(src,check){
+  if(check())return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src=src;script.async=true;
+    script.onload=()=>check()?resolve():reject(Error('PDF 라이브러리가 정상 로드되지 않았습니다.'));
+    script.onerror=()=>reject(Error('PDF 생성 라이브러리 연결 실패: '+src));
+    document.head.appendChild(script);
+  });
+}
+async function exportMonthlyPDF(){
+  const html=validateReportHTML(reportHTML());
+  const button=$('download');
+  if(button.disabled)return;
+  button.disabled=true;button.textContent='PDF 생성 중...';
+  let frame;
+  try{
+    await loadPdfScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>typeof window.html2canvas==='function');
+    await loadPdfScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>!!window.jspdf?.jsPDF);
+    frame=document.createElement('iframe');
+    frame.title='PDF 출력 작업 공간';
+    frame.style.cssText='position:fixed;left:-20000px;top:0;width:794px;height:1123px;border:0;pointer-events:none;';
+    document.body.appendChild(frame);
+    const frameDoc=frame.contentDocument;
+    frameDoc.open();frameDoc.write(html);frameDoc.close();
+    await new Promise(resolve=>setTimeout(resolve,160));
+    const original=frameDoc.body;
+    const header=original.querySelector('.report-header');
+    const primary=[...original.querySelectorAll('body > .section')].filter(x=>!x.classList.contains('schedule-section')&&!x.classList.contains('detailed-progress-section')&&!x.classList.contains('full-data-section'));
+    const sourcePages=[[header,...primary],[original.querySelector('.schedule-section')],[original.querySelector('.detailed-progress-section')],[original.querySelector('.full-data-section')]];
+    if(sourcePages.some(page=>page.some(el=>!el)))throw Error('PDF 보고서의 일부 섹션을 찾지 못했습니다.');
+    const pageElements=sourcePages.map((elements,i)=>{
+      const wrapper=frameDoc.createElement('div');
+      wrapper.className='pdf-page'+(i===2?' pdf-page-detail':i===3?' pdf-page-full':'');
+      for(const e of elements)wrapper.appendChild(e.cloneNode(true));
+      return wrapper;
+    });
+    original.replaceChildren();
+    original.style.cssText='width:794px!important;max-width:794px!important;margin:0!important;padding:0!important;background:white!important;overflow:visible!important;';
+    const pdf=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
+    const usableWidth=198,usableHeight=285,paperLeft=6,paperTop=6;
+    for(let i=0;i<pageElements.length;i++){
+      const page=pageElements[i];
+      original.replaceChildren(page);
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const canvas=await window.html2canvas(page,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,width:794,windowWidth:794,scrollX:0,scrollY:0});
+      if(!canvas.width||!canvas.height)throw Error('PDF 출력 이미지 생성에 실패했습니다.');
+      const factor=Math.min(usableWidth/canvas.width,usableHeight/canvas.height);
+      const imageWidth=canvas.width*factor,imageHeight=canvas.height*factor;
+      if(i)pdf.addPage();
+      pdf.addImage(canvas.toDataURL('image/jpeg',.87),'JPEG',paperLeft,paperTop,imageWidth,imageHeight,undefined,'FAST');
+      canvas.width=1;canvas.height=1;
+    }
+    pdf.save(safeFilename($('project').value)+'_Monthly_Progress_'+$('asof').value+'.pdf');
+  }catch(error){
+    console.error('PDF 생성 오류',error);
+    alert('PDF 파일 생성에 실패했습니다: '+error.message+'\n미리보기에서 인쇄 → PDF로 저장을 이용할 수 있습니다.');
+  }finally{
+    if(frame)frame.remove();
+    button.disabled=false;button.textContent='PDF 월간 진도 보고서 생성 및 다운로드';
+  }
+}
+$('download').onclick=exportMonthlyPDF;
 $('preview').onclick=()=>{try{const blob=new Blob([validateReportHTML(reportHTML())],{type:'text/html'}),u=URL.createObjectURL(blob);let w=window.open(u,'_blank');if(!w)alert('브라우저 팝업을 허용해 주세요.')}catch(e){alert(e.message)}};
 const REF={"Ammonia Injection Grid":{"prev":20.0,"curr":28.0},"Catalyst Structure":{"prev":20.0,"curr":28.0},"Ammonia Tank":{"prev":20.0,"curr":28.0},"Dilution Tank":{"prev":20.0,"curr":28.0},"R.A Tank":{"prev":20.0,"curr":28.0},"Vaporizer":{"prev":20.0,"curr":28.0},"Ammonia_RA Supply Pump":{"prev":20.0,"curr":28.0},"Fan(Hot Gas_Cooling Air)":{"prev":20.0,"curr":28.0},"Ammonia Flow Control Unit Skid":{"prev":20.0,"curr":28.0},"Panel(MCC, LCP, E.H.T, Chemical)":{"prev":20.0,"curr":22.0},"Cable":{"prev":20.0,"curr":18.0},"Cable Tray":{"prev":20.0,"curr":18.0},"Hook Up Material":{"prev":20.0,"curr":18.0},"Instrument":{"prev":20.0,"curr":26.0},"Control Valve":{"prev":20.0,"curr":26.0},"Analyzer":{"prev":20.0,"curr":26.0},"Manual Valve & PRV & PSV & Ystrainer":{"prev":20.0,"curr":20.0},"Injection Nozzle":{"prev":20.0,"curr":28.0},"Breather Valve":{"prev":20.0,"curr":28.0},"Manual Damper":{"prev":20.0,"curr":28.0},"Electric Heater":{"prev":20.0,"curr":28.0},"Expansion Joint":{"prev":20.0,"curr":28.0},"Header & Manifold":{"prev":10.0,"curr":18.0},"Piping Spool":{"prev":10.0,"curr":12.0},"Pipe Support":{"prev":10.0,"curr":12.0},"Raw Material":{"prev":10.0,"curr":12.0},"Eye Shower":{"prev":0.0,"curr":0.0},"Insulation":{"prev":0.0,"curr":0.0},"Catalyst":{"prev":20.0,"curr":26.0},"Catalyst Module":{"prev":20.0,"curr":26.0}};
 refresh();
