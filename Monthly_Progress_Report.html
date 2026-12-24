@@ -282,19 +282,27 @@ body{background:#f6f8fc;color:#243650;font-size:13px;line-height:1.56;max-width:
 .pdf-page svg{max-width:100%!important;width:100%!important;height:auto!important}
 .pdf-page .scroll{overflow:visible!important;width:100%!important}
 .pdf-page .page-break,.pdf-page .full-print-toolbar,.pdf-page .report-footer{display:none!important}
-.pdf-page.pdf-page-detail .data-table{table-layout:fixed!important;width:100%!important;font-size:10px!important}
+ .pdf-page.pdf-page-detail .data-table{table-layout:fixed!important;width:100%!important;min-width:0!important;font-size:9px!important}
+.pdf-page.pdf-page-detail .data-table th:first-child,.pdf-page.pdf-page-detail .data-table td:first-child{width:4%!important;min-width:0!important;max-width:4%!important;text-align:center!important}
+.pdf-page.pdf-page-detail .data-table th:nth-child(2),.pdf-page.pdf-page-detail .data-table td:nth-child(2){width:39%!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important}
+.pdf-page.pdf-page-detail .data-table th:nth-child(3),.pdf-page.pdf-page-detail .data-table td:nth-child(3){width:10%!important}
+.pdf-page.pdf-page-detail .data-table th:nth-child(4),.pdf-page.pdf-page-detail .data-table td:nth-child(4){width:14%!important}
+.pdf-page.pdf-page-detail .data-table th:nth-child(5),.pdf-page.pdf-page-detail .data-table td:nth-child(5){width:14%!important}
+.pdf-page.pdf-page-detail .data-table th:nth-child(6),.pdf-page.pdf-page-detail .data-table td:nth-child(6){width:19%!important}
 .pdf-page.pdf-page-detail .data-table tr{height:23px!important}
-.pdf-page.pdf-page-detail .data-table td,.pdf-page.pdf-page-detail .data-table th{font-size:10px!important;padding:4px 3px!important}
+ .pdf-page.pdf-page-detail .data-table td,.pdf-page.pdf-page-detail .data-table th{font-size:9px!important;padding:3px 2px!important;line-height:1.15!important;overflow:hidden!important}
 .pdf-page.pdf-page-full{padding:6px!important}
 .pdf-page.pdf-page-full .section{padding:0!important}
 .pdf-page.pdf-page-full .section-title{font-size:15px!important;margin:0 0 7px!important;padding:0 0 5px!important}
 .pdf-page.pdf-page-full .scroll{overflow:visible!important}
 .pdf-page.pdf-page-full .data-table{min-width:0!important;width:100%!important;max-width:100%!important;table-layout:fixed!important;margin:0!important;border-collapse:collapse!important}
-.pdf-page.pdf-page-full .data-table col:nth-child(1){width:2%!important}
-.pdf-page.pdf-page-full .data-table col:nth-child(2){width:16%!important}
-.pdf-page.pdf-page-full .data-table col:nth-child(n+3):nth-child(-n+8){width:3%!important}
-.pdf-page.pdf-page-full .data-table col:nth-child(n+9){width:2.56%!important}
-.pdf-page.pdf-page-full .data-table th,.pdf-page.pdf-page-full .data-table td{font-size:4.3px!important;line-height:1!important;padding:2px .3px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;word-break:keep-all!important;border:.5px solid #aec1d0!important;vertical-align:middle!important}
+.pdf-page.pdf-page-full .data-table col:nth-child(1){width:3%!important}
+.pdf-page.pdf-page-full .data-table col:nth-child(2){width:25%!important}
+.pdf-page.pdf-page-full .data-table col:nth-child(n+3):nth-child(-n+8){width:2.5%!important}
+.pdf-page.pdf-page-full .data-table col:nth-child(n+9){width:2.28%!important}
+.pdf-page.pdf-page-full .data-table th,.pdf-page.pdf-page-full .data-table td{font-family:Arial,'Malgun Gothic',sans-serif!important;font-size:4.3px!important;letter-spacing:-.12px!important;line-height:1!important;padding:2px .25px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;word-break:keep-all!important;border:.5px solid #aec1d0!important;vertical-align:middle!important}
+.pdf-page.pdf-page-full .data-table td:nth-child(1),.pdf-page.pdf-page-full .data-table th:nth-child(1){text-align:center!important}
+.pdf-page.pdf-page-full .data-table td:nth-child(2),.pdf-page.pdf-page-full .data-table th:nth-child(2){text-align:left!important;font-size:5.7px!important;letter-spacing:-.08px!important}
 .pdf-page.pdf-page-full .data-table tbody tr{height:24px!important}
 .pdf-page.pdf-page-full .data-table thead tr{height:19px!important}
 .pdf-page.pdf-page-full .data-table .screen-label{display:none!important}
@@ -357,12 +365,12 @@ async function exportMonthlyPDF(){
       const page=pageElements[i];
       original.replaceChildren(page);
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-      const canvas=await window.html2canvas(page,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,width:794,windowWidth:794,scrollX:0,scrollY:0});
+      const canvas=await window.html2canvas(page,{scale:3,backgroundColor:'#ffffff',useCORS:true,logging:false,width:794,windowWidth:794,scrollX:0,scrollY:0});
       if(!canvas.width||!canvas.height)throw Error('PDF 출력 이미지 생성에 실패했습니다.');
       const factor=Math.min(usableWidth/canvas.width,usableHeight/canvas.height);
       const imageWidth=canvas.width*factor,imageHeight=canvas.height*factor;
       if(i)pdf.addPage();
-      pdf.addImage(canvas.toDataURL('image/jpeg',.87),'JPEG',paperLeft,paperTop,imageWidth,imageHeight,undefined,'FAST');
+      pdf.addImage(canvas.toDataURL('image/png'),'PNG',paperLeft,paperTop,imageWidth,imageHeight,undefined,'FAST');
       canvas.width=1;canvas.height=1;
     }
     pdf.save(safeFilename($('project').value)+'_Monthly_Progress_'+$('asof').value+'.pdf');
