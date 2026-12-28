@@ -98,7 +98,7 @@
 // 아래 url에 배포된 프로그램 주소를 입력하면 카드가 실제로 연결됩니다.
 const programs=[
  {name:'KDS Anchor Bolt Program',desc:'앵커볼트 및 베이스플레이트 설계 계산',icon:'⚒',category:'calculation',url:'Anchor_Bolt_Program.html'},
- {name:'Monthly Progress Report',desc:'월간 프로젝트 진도율 및 실적 관리',icon:'▥',category:'project',url:'Monthly_Progress_Report.html?build=20261228-print-clarity'},
+ {name:'Monthly Progress Report',desc:'월간 프로젝트 진도율 및 실적 관리',icon:'▥',category:'project',url:'Monthly_Progress_Report.html?build=20261228-color-icons'},
  {name:'Weekly Meeting System',desc:'주간회의 및 프로젝트 업무 현황 관리',icon:'♧',category:'project',url:'Weekly_Meeting_System.html'},
  {name:'Dike Capacity Calculation',desc:'방유제 유효용량, 저장탱크 및 기초 체적 검토',icon:'▣',category:'calculation',url:'Dike_Capacity_Calculation.html'},
  {name:'Pump NPSHa Calculation',desc:'탱크·펌프 흡입수두, 배관손실, NPSHa/NPSHr 설계 검토',icon:'◉',category:'calculation',url:'Pump_NPSHa_Calculation_V4_4.html'}
@@ -178,6 +178,7 @@ refreshPortalClock();setInterval(refreshPortalClock,1000);
 // Notice board data is stored per-browser; no public/synchronized backend.
 const NOTICE_STORE='eng_portal_notice_board_v1';
 const starterNotices=[
+ {id:'monthly-colour-icons-20261228',category:'System Update',title:'Monthly Progress Report PDF 컬러 아이콘 적용',date:'2026-12-28',body:'종합 공정 현황, 주요 이슈, 통합 공정 스케줄, 상세 진도율, Full Data 제목에 다색 SVG 아이콘을 적용하고 A4 PDF 인쇄 시 색상 보존 설정을 보강했습니다. 계산식, 엑셀 업로드, 표 및 페이지 레이아웃은 변경하지 않았습니다.',pin:false},
  {id:'monthly-print-clarity-20261228',category:'System Update',title:'Monthly Progress Report PDF 출력 품질 개선',date:'2026-12-28',body:'A4 세로 4페이지 보고서의 SVG 간트차트 출력 크기, 기자재명, 날짜축, 공정 막대 가독성을 개선했습니다. 상세 진도율 및 Full Data의 인쇄 대비를 조정했으며 계산식과 기존 엑셀 입출력 기능은 유지했습니다.',pin:false},
  {id:'monthly-progress-template-36-20261224',category:'System Update',title:'Monthly Progress Report 신규 Schedule 양식 반영',date:'2026-12-24',body:'Schedule 36열 양식에 추가된 No.와 설계 기간(Weeks)을 인식하고, 변경된 공정별 계획·실적·진도율 열을 항목명 기준으로 연결합니다. 구매·설계·제작·검사·납품 실적률과 단계별 가중치를 이용해 공정률을 산정하며, 신규 Sample Excel을 제공하여 프로젝트별 일정 자료를 적용할 수 있습니다.',pin:false},
  {id:'monthly-progress-sample-20261224',category:'System Update',title:'Monthly Progress Report 입력 양식 및 계산 검토',date:'2026-12-25',body:'Schedule 32열과 ProjectInfo 시트에 맞춰 31개 기자재 데이터를 읽고, 기자재별·단계별 가중치와 공정별 진행률을 반영하여 계획 및 실적 공정률을 산정합니다. 공정 스케줄 번호, 상세 진도율 및 전체 데이터의 항목·행·열 일치 여부와 A4 PDF 4페이지 출력을 검토했습니다. 월간 비교값은 전월 확정 실적과 대조하여 확인하십시오.',pin:false},
